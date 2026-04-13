@@ -18,23 +18,24 @@ class DeleteMemoryTool(BaseTool):
 
     @property
     def name(self) -> str:
-        # TODO: provide self-descriptive name
-        raise NotImplementedError()
+        return "delete_all_long_term_memories"
 
     @property
     def description(self) -> str:
-        # TODO: provide tool description that will help LLM to understand when to use this tools and cover 'tricky'
-        #  moments (not more 1024 chars)
-        raise NotImplementedError()
+        return (
+            "Permanently deletes every stored long-term memory for this user (cannot be undone). "
+            "Use only when the user clearly asks to forget, wipe, or remove all saved personal context. "
+            "Do not call for routine questions; confirm intent if the request is ambiguous."
+        )[:1024]
 
     @property
     def parameters(self) -> dict[str, Any]:
-        # TODO: provide tool parameters JSON Schema with empty properties
-        raise NotImplementedError()
+        return {
+            "type": "object",
+            "properties": {},
+        }
 
     async def _execute(self, tool_call_params: ToolCallParams) -> str:
-        #TODO:
-        # 1. Call `memory_store` `delete_all_memories` (we will implement logic in `memory_store` later
-        # 2. Add result to stage
-        # 3. Return result
-        raise NotImplementedError()
+        result = await self.memory_store.delete_all_memories(tool_call_params.api_key)
+        tool_call_params.stage.append_content(f"{result}\n")
+        return result
